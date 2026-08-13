@@ -1,0 +1,155 @@
+# Supplier Performance Scorecard Summary
+
+**Document Reference:** REPT-SC-0088  
+**Reporting Period:** Last 12 Months (Rolling)  
+**Prepared By:** Supply Chain Analytics  
+**Distribution:** Supply Chain Director, VP Supply Chain, Contract Owners
+
+---
+
+## 1. Purpose
+
+This document summarizes the performance of the five primary GPO contract suppliers against the key scorecard metrics tracked by the hospital's supply chain analytics system. The data is drawn from Oracle Purchasing (fill rate and on-time delivery) and Ivalua (backorder incidents and quality incidents). These metrics are reviewed monthly and used to inform contract renewal decisions, substitution approvals, and escalation actions.
+
+Scorecard data is authoritative for fill rate attestations required under the Substitution Policy (POL-SC-0027) at the aggregate level. Item-level verification is always required before a substitution is approved.
+
+---
+
+## 2. Scorecard Definitions
+
+**Fill Rate:** The percentage of ordered quantity that was shipped on the original purchase order without backorder, shortage, or split fulfillment. Calculated as: `(quantityShipped ÷ quantityOrdered) × 100` across all purchase order lines in the trailing 12 months.
+
+**On-Time Delivery Rate:** The percentage of purchase order lines delivered within the contracted lead time (as defined in the supplier's BPA terms). A delivery is considered on-time if the receipt date in Oracle falls on or before the promised delivery date on the purchase order.
+
+**Backorder Incident:** A formal notification from the supplier that one or more items on an active purchase order cannot be fulfilled within the contracted lead time. Each unique purchase order that triggers a backorder notification counts as one incident, regardless of the number of line items affected.
+
+**Quality Incident:** A documented event in which received goods failed incoming inspection, were subject to a supplier-initiated recall, or were returned to the supplier due to defect, contamination, or labeling error. Quality incidents are recorded in Ivalua and reviewed by the Infection Prevention Officer.
+
+---
+
+## 3. Performance Summary
+
+### 3.1 SUP-MEDLINE — Medline Industries
+
+**Contract:** CTR-2201  
+**Status:** ACTIVE  
+
+| Metric                   | 12-Month Value |
+|--------------------------|---------------|
+| Fill Rate                | 97.2%         |
+| On-Time Delivery Rate    | 94.1%         |
+| Backorder Incidents      | 3             |
+| Quality Incidents        | 0             |
+| Overall Performance Tier | Preferred     |
+
+**Commentary:** Medline continues to perform above the 95% fill rate threshold required for substitution eligibility under POL-SC-0027. The three backorder incidents were all attributable to a Q2 manufacturer allocation event affecting surgical drapes; no patient care impact was documented. On-time delivery at 94.1% is below the 95% target and is the subject of an open performance improvement plan. Medline's account representative has committed to resolution by the next quarterly review.
+
+**Items Sourced (sample):** ITM-100482 (Gauze Sponge 4x4 Sterile), ITM-100483, ITM-100484, ITM-100485, ITM-100486, ITM-100487, ITM-100488.  
+**BPAs Active:** BPA-4471, BPA-4472.
+
+---
+
+### 3.2 SUP-CARDINAL — Cardinal Health
+
+**Contract:** CTR-2202  
+**Status:** ACTIVE  
+
+| Metric                   | 12-Month Value |
+|--------------------------|---------------|
+| Fill Rate                | 98.1%         |
+| On-Time Delivery Rate    | 96.3%         |
+| Backorder Incidents      | 1             |
+| Quality Incidents        | 0             |
+| Overall Performance Tier | Preferred     |
+
+**Commentary:** Cardinal Health is the highest-performing supplier on the scorecard for this period. The single backorder incident in Q4 was a one-time stockout of a specific IV catheter size caused by a production shutdown at the manufacturer level; Cardinal issued advance notice within the required 72-hour window and arranged an emergency fulfillment from an alternative distribution center. No patient care impact was documented. Cardinal's performance across the safety net of metrics positions it as the preferred substitute source for items in overlapping categories.
+
+**Items Sourced (sample):** ITM-100489, ITM-100490, ITM-100491, ITM-100492, ITM-100493, ITM-100494, ITM-100495.  
+**BPAs Active:** BPA-4480, BPA-4491.
+
+---
+
+### 3.3 SUP-BD — Becton Dickinson
+
+**Contract:** CTR-2210 (EXPIRED)  
+**Status:** EXPIRED — No new purchase orders may be released  
+
+| Metric                   | 12-Month Value |
+|--------------------------|---------------|
+| Fill Rate                | 96.8%         |
+| On-Time Delivery Rate    | 95.7%         |
+| Backorder Incidents      | 2             |
+| Quality Incidents        | 0             |
+| Overall Performance Tier | Qualified     |
+
+**Commentary:** Becton Dickinson's operational performance remains strong; the expiration of CTR-2210 is a contractual matter, not a performance matter. The two backorder incidents were isolated to a single product line (blood collection needles) during a Q1 supply chain disruption that affected the entire industry. Contract renewal negotiations are underway; until CTR-2210 is renewed and the replacement BPA is activated, no new purchase orders may be released against BPAs linked to this contract. Any outstanding invoices referencing CTR-2210 must be escalated to the Contract Owner.
+
+**Items Sourced (sample):** ITM-100496, ITM-100497, ITM-100498, ITM-100499, ITM-100500, ITM-100501, ITM-100502.  
+**BPAs Affected:** BPA-4502 (on hold pending contract renewal).
+
+---
+
+### 3.4 SUP-STRYKER — Stryker Medical
+
+**Contract:** CTR-2215  
+**Status:** ACTIVE (CPI escalation clause applies — see POL-SC-0011 §6)  
+
+| Metric                   | 12-Month Value |
+|--------------------------|---------------|
+| Fill Rate                | 94.2%         |
+| On-Time Delivery Rate    | 92.8%         |
+| Backorder Incidents      | 5             |
+| Quality Incidents        | 1             |
+| Overall Performance Tier | Probationary  |
+
+**Commentary:** Stryker Medical's performance is below threshold on all four key metrics and the supplier has been placed on Probationary status effective Q3. The fill rate of 94.2% falls below the 95% threshold required by POL-SC-0027, meaning Stryker items **may not be used as substitutes** for other items without a formal fill rate attestation from the supplier. The five backorder incidents concentrated in surgical implant categories; the Supply Chain Director has issued a formal notice of concern. The single quality incident involved a batch of orthopedic draping materials that failed sterility testing during incoming inspection; the affected batch was quarantined and returned to the supplier.
+
+**Items Sourced (sample):** ITM-100503, ITM-100504, ITM-100505, ITM-100506, ITM-100507, ITM-100508.  
+**BPAs Active:** BPA-4515, BPA-4520.  
+**CPI Escalation Clause:** Contract CTR-2215 contains an ANNUAL_FIXED escalation clause permitting up to 2% price increase per contract year. Invoices from Stryker showing a price increase of 2% or less against the BPA line price are to be classified as CONTRACTUAL_ESCALATION and processed with disposition ACCEPT_AND_PAY.
+
+---
+
+### 3.5 SUP-BBRAUN — B. Braun Medical
+
+**Contract:** CTR-2220  
+**Status:** ACTIVE  
+
+| Metric                   | 12-Month Value |
+|--------------------------|---------------|
+| Fill Rate                | 95.9%         |
+| On-Time Delivery Rate    | 93.4%         |
+| Backorder Incidents      | 4             |
+| Quality Incidents        | 0             |
+| Overall Performance Tier | Qualified     |
+
+**Commentary:** B. Braun Medical meets the 95% fill rate threshold and has no quality incidents, maintaining Qualified status. The four backorder incidents were distributed across the year with no clustering, suggesting supply variability rather than a systemic issue. On-time delivery at 93.4% is below the 95% target; B. Braun has attributed this to logistics capacity constraints in the Midwest region and has proposed a regional distribution hub arrangement that is currently under evaluation. No performance improvement plan has been issued, but the metric will be monitored closely in the coming quarter.
+
+**Items Sourced (sample):** ITM-100509, ITM-100510, ITM-100511, ITM-100512, ITM-100513, ITM-100514, ITM-100515.  
+**BPAs Active:** BPA-4533.
+
+---
+
+## 4. Substitute Item Source — ITM-100907
+
+Item ITM-100907 is a validated substitute candidate held in the item master as an approved clinical equivalent for specific gauze and wound care items. It is not currently stocked at par but may be activated rapidly through the W3 Substitution Review Workflow. The item's supplier is on file in Oracle; contact Supply Chain Analytics for current sourcing details.
+
+---
+
+## 5. Scorecard Review Cadence
+
+| Review Type       | Frequency    | Audience                          |
+|-------------------|--------------|-----------------------------------|
+| Full scorecard    | Monthly      | Supply Chain Director, VP SC      |
+| Trend alert       | As needed    | Contract Owner, Supply Chain Dir. |
+| Annual review     | January      | CMO, VP SC, Finance               |
+
+---
+
+## 6. Revision History
+
+| Version | Date       | Author                     | Change Summary                          |
+|---------|------------|----------------------------|-----------------------------------------|
+| 1.0     | 2023-01-01 | Supply Chain Analytics     | Initial scorecard report                |
+| 1.1     | 2024-01-01 | Supply Chain Analytics     | Added CTR-2215 escalation note §3.4     |
+| 1.2     | 2024-07-01 | Supply Chain Analytics     | Stryker placed on Probationary status   |

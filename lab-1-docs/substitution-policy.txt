@@ -1,0 +1,142 @@
+# Clinical Substitution Policy
+
+**Document Reference:** POL-SC-0027  
+**Effective Date:** 2024-01-01  
+**Approved By:** Chief Medical Officer, VP Supply Chain  
+**Applies To:** All facilities: Main Campus, Fairview Hospital
+
+---
+
+## 1. Purpose
+
+This policy establishes the requirements for evaluating, approving, and implementing substitute products when a primary item is unavailable due to backorder, recall, discontinuation, or other supply disruption. Clinical substitutions carry patient safety implications and must follow a structured approval process that matches the risk level of the item category. The goal is to ensure continuity of clinical care while maintaining patient safety, regulatory compliance, and financial accountability.
+
+---
+
+## 2. Definitions
+
+**Primary Item:** The item currently approved and stocked in the Oracle item master as the standard of care for a given clinical need.
+
+**Substitute Item:** A different item proposed to fulfill the same clinical need during a period when the primary item is unavailable. The substitute must meet or exceed the clinical specifications of the primary item.
+
+**Clinical Equivalence:** A determination, made by the appropriate clinical authority, that a substitute item is safe and effective for the intended clinical use, taking into account differences in dimensions, materials, sterility, packaging, and clinical workflow.
+
+**Backorder:** A confirmed notification from the supplier that an ordered item cannot be fulfilled within the standard lead time and that no in-stock alternative is available from the same supplier.
+
+**Recall:** A regulatory or supplier-initiated withdrawal of an item from clinical use, typically due to a safety defect, contamination event, or labeling error.
+
+---
+
+## 3. Item Categories and Required Sign-Off Authority
+
+The required approval authority for a substitution depends on the item's clinical category. The table below defines the categories, their criteria, and the required sign-off.
+
+### 3.1 Category Definitions and Sign-Off Requirements
+
+| Category                       | Criteria (Oracle item master fields)                    | Required Sign-Off        |
+|--------------------------------|---------------------------------------------------------|--------------------------|
+| Patient-contact clinical items | `patientContact = true` AND `clinicalUse = true`        | Chief Medical Officer (CMO) |
+| Controlled substances          | Controlled substance flag in Oracle Pharmacy module     | CMO                      |
+| IV medications                 | Pharmacy classification = IV, parenteral, or infusible  | CMO                      |
+| Surgical supplies              | Commodity class = SURGICAL or STERILE_FIELD             | Department Head          |
+| Diagnostic equipment consumables | Commodity class = DIAGNOSTIC or LAB_CONSUMABLE       | Department Head          |
+| General clinical supplies      | `clinicalUse = true`, does not meet above criteria      | VAC review required      |
+| Non-clinical supplies          | `clinicalUse = false` AND `patientContact = false`      | Supply Chain Director    |
+
+The Supply Chain Workflow W3 (Start Substitution Review) captures the item's clinical attributes from the Oracle item master and routes the approval request to the correct authority automatically. Staff must not bypass this routing.
+
+### 3.2 CMO Sign-Off Requirements
+
+For items requiring CMO sign-off, the following additional documentation must accompany the substitution request:
+- Written clinical justification from the requesting clinical coordinator
+- Confirmation that no clinically equivalent item is already active and in-stock in the item master
+- Infection control clearance if the item has a sterility requirement
+- For patient-contact items: comparison of material composition (latex content, DEHP content if applicable)
+
+The CMO has 24 hours to approve or deny a substitution request in cases of patient safety urgency, and 5 business days in standard cases.
+
+---
+
+## 4. Fill Rate Requirement for Substitute Items
+
+### 4.1 Minimum Fill Rate Standard
+
+A substitute item must have demonstrated a **fill rate of greater than 95% over the preceding 90 days** from the proposed substitution date. Fill rate is calculated as:
+
+`fillRate = (quantityShipped ÷ quantityOrdered) × 100`
+
+measured across all purchase orders placed with the substitute item's supplier within the 90-day window. If the substitute item is new to the item master and has no fill rate history with this hospital, the Supply Chain Analyst must request a fill rate attestation letter from the supplier, signed by the supplier's VP of Operations.
+
+### 4.2 Fill Rate Data Source
+
+Fill rate data is pulled from Oracle Purchasing for existing items and verified against the supplier scorecard maintained in Ivalua. For reference, the fill rate history of the five active suppliers is as follows:
+
+- SUP-MEDLINE (Medline Industries): 97.2% fill rate, 94.1% on-time delivery
+- SUP-CARDINAL (Cardinal Health): 98.1% fill rate, 96.3% on-time delivery
+- SUP-BD (Becton Dickinson): 96.8% fill rate, 95.7% on-time delivery
+- SUP-STRYKER (Stryker Medical): 94.2% fill rate, 92.8% on-time delivery
+- SUP-BBRAUN (B. Braun Medical): 95.9% fill rate, 93.4% on-time delivery
+
+All five suppliers currently meet the >95% fill rate threshold at the aggregate level; however, the analyst must verify fill rates at the individual item level, as aggregate rates may mask item-specific backorder patterns.
+
+---
+
+## 5. Par Update Process
+
+### 5.1 Automatic Par Update After Approval
+
+Upon VAC or clinical authority approval of a substitution, the Oracle item master is updated automatically by the supply chain system within **48 hours** of the approval record being entered. This update:
+- Sets the primary item's `isActive` flag to `false` for the affected facilities
+- Creates or activates the substitute item record with the same par location assignments
+- Transfers par min and par max quantities from the primary item to the substitute item
+
+### 5.2 Facility Notification — 48-Hour Advance Notice
+
+Affected par locations (PAR-MC-OR1, PAR-MC-OR2, PAR-MC-ED at Main Campus; PAR-FH-OR1, PAR-FH-MS3, PAR-FH-ICU at Fairview Hospital) must receive written notification of the substitution **at least 48 hours before** the substitute item is delivered to the unit. The notification must include:
+- Primary item ID (e.g., ITM-100482) and description
+- Substitute item ID (e.g., ITM-100907) and description
+- Effective date of substitution
+- Key physical differences (size, color, packaging) that staff must be aware of
+- Any training resources available
+
+### 5.3 Education Requirement
+
+For any item substitution classified as clinical or patient-contact, the Nursing Education Coordinator must confirm that an education brief has been distributed to all affected units before the substitute item is stocked in the par location.
+
+---
+
+## 6. Supplier Notification
+
+### 6.1 Five Business Day Advance Notice
+
+The Supply Chain Analyst must notify the substitute item's supplier in writing **at least 5 business days before** the first purchase order is released against the substitute. The notification must include:
+- Estimated first order date
+- Estimated weekly volume (in the item's UOM)
+- Duration of the substitution period (if known)
+- The par locations to which deliveries will be made (e.g., Main Campus, Fairview Hospital)
+
+Suppliers who cannot confirm readiness to fulfill within the 5-business-day window must be escalated immediately to the Supply Chain Director.
+
+---
+
+## 7. Substitution Review Workflow (W3)
+
+The Substitution Review Workflow (W3) is initiated through the BAW workflow engine using the `start_substitution_review` tool. The workflow captures:
+- Item ID and description of the primary (affected) item
+- Substitution reason: BACKORDER, RECALL, or DISCONTINUED
+- Expected resolution date (when the primary item is expected to return to availability)
+- Affected facilities
+- Urgency (ROUTINE or URGENT)
+- Requester name and clinical notes
+
+The workflow routes to the appropriate approval authority based on item clinical attributes retrieved from Oracle. Staff may not manually route the approval request.
+
+---
+
+## 8. Revision History
+
+| Version | Date       | Author              | Change Summary                            |
+|---------|------------|---------------------|-------------------------------------------|
+| 1.0     | 2022-06-01 | CMO / VP SC         | Initial policy                            |
+| 1.1     | 2023-03-01 | VP Supply Chain     | Added fill rate requirement §4            |
+| 2.0     | 2024-01-01 | CMO / VP SC         | Added W3 workflow reference §7            |

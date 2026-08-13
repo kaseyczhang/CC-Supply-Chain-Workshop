@@ -1,0 +1,94 @@
+# UOM Conversion Reference for Hospital Supply Chain
+
+**Document Reference:** REF-SC-0015  
+**Effective Date:** 2024-01-01  
+**Maintained By:** Supply Chain Analytics  
+
+---
+
+## 1. Purpose
+
+This reference document defines the unit of measure (UOM) conversion rules used in hospital supply chain procurement, invoice matching, and variance diagnosis. It is the authoritative source for resolving unit of measure mismatches between purchase orders, invoices, and contract pricing.
+
+---
+
+## 2. UOM Codes in Use
+
+The following UOM codes are active in the Oracle item master and may appear in BPA line records and invoices:
+
+| Code | Full Name      | Description and Usage                                                                                        |
+|------|---------------|--------------------------------------------------------------------------------------------------------------|
+| EA   | Each           | One individual item. Contract pricing is expressed per EA for most GPO contracts. Item ITM-100482 (Gauze Sponge 4x4 Sterile) has a contract price of $0.045/EA under CTR-2201.                              |
+| CS   | Case           | The standard stocking unit for multi-pack supply items. A case is the shipper-level unit. For ITM-100482, 1 CS = 100 EA (packQuantity = 100). BPA line price = $0.045 × 100 = $4.50/CS.                     |
+| BX   | Box            | Standard for gloves (typically 100/BX), syringes (50/BX), and similar boxed items. Box count varies by item.|
+| PK   | Pack           | Used when the pack is the primary stocking unit. Typically 10–25 EA per pack depending on item.              |
+| RL   | Roll           | Used for bandages, tapes, elastic wraps. Wound care items are typically priced per RL.                       |
+| PR   | Pair           | Used for sterile gloves (one pair = 2 EA). Note: non-sterile gloves are typically priced per BX.              |
+| BT   | Bottle         | Used for liquid antiseptics, irrigants, and solutions. 1 BT = the manufacturer's standard fill volume.       |
+| BG   | Bag            | Used for IV solutions and irrigation fluids. Pack quantity varies by fluid concentration and volume.          |
+
+---
+
+## 3. Pack Quantity Conversion Table
+
+The following table lists the pack quantity relationship for the most common high-volume items. These values are the authoritative pack quantities for variance diagnosis purposes.
+
+| Item ID     | Description                    | Contract UOM | BPA/PO UOM | Pack Quantity | Contract Unit Price | BPA Line Price |
+|-------------|-------------------------------|--------------|-----------|---------------|---------------------|----------------|
+| ITM-100482  | Gauze Sponge 4x4 Sterile       | EA           | CS         | 100           | $0.045              | $4.50          |
+| ITM-100483  | Gauze Sponge 4x4 Non-Sterile   | EA           | CS         | 200           | $0.022              | $4.40          |
+| ITM-100484  | Surgical Drape 20x28           | EA           | BX         | 20            | $1.85               | $37.00         |
+| ITM-100485  | Exam Gloves Nitrile Med (100)  | BX           | CS         | 10            | $9.50               | $95.00         |
+| ITM-100486  | IV Administration Set          | EA           | BX         | 50            | $2.15               | $107.50        |
+| ITM-100487  | Wound Dressing 4x4 Hydrocol.   | EA           | BX         | 10            | $3.40               | $34.00         |
+| ITM-100907  | Gauze Sponge 4x4 Sterile Alt.  | EA           | CS         | 100           | $0.047              | $4.70          |
+
+---
+
+## 4. How UOM Mismatches Cause Variances
+
+### 4.1 The Most Common UOM Mismatch Pattern
+
+The most frequent source of invoice price variance in hospital supply chain is a UOM mismatch between the invoice and the purchase order. This occurs when:
+
+1. The contract prices the item per EA (each).
+2. The BPA is incorrectly set up at the EA price rather than the CS price.
+3. The supplier correctly invoices at the CS (case) level.
+4. The invoice unit price appears to be `packQuantity` times the BPA line price.
+
+**Diagnostic test:** If `invoiceUnitPrice ÷ bpaLinePrice ≈ packQuantity`, the variance is a UOM_MISMATCH.
+
+**Example:** BPA line price recorded as $0.045 (should be $4.50). Supplier invoices at $4.50/CS. Variance = $4.50 − $0.045 = $4.455 per unit, or approximately 100× the BPA price. Since 4.50 ÷ 0.045 = 100 = packQuantity, this is a UOM_MISMATCH with recommended disposition AUTO_CORRECT_PO.
+
+### 4.2 Reverse Mismatch Pattern
+
+Less commonly, a mismatch runs in the other direction: the BPA is set at the CS price and the supplier invoices at the EA price. In this case:
+- `bpaLinePrice ÷ invoiceUnitPrice ≈ packQuantity`
+- The invoice will appear to be priced far below the BPA, resulting in a negative variance.
+- Disposition: AUTO_CORRECT_PO (correct the purchase order line to match the invoice UOM).
+
+### 4.3 BX / PK Mismatch Variants
+
+Mismatches can also occur with BX (box) and PK (pack) UOM codes. The diagnostic approach is identical: compute the ratio of the invoice price to the agreement price and test whether it equals the pack quantity for the item. Reference the pack quantity table in §3 above.
+
+---
+
+## 5. Rules for Variance Diagnosis — UOM vs. Other Categories
+
+When diagnosing a price variance, apply the UOM test before other category tests:
+
+1. Retrieve the BPA agreement line price and pack quantity for the item.
+2. Compute `ratio = invoiceUnitPrice ÷ agreementLinePrice`.
+3. If `ratio` rounds to the item's pack quantity (within ±5%), classify as UOM_MISMATCH.
+4. Only if the ratio test fails, proceed to tier, escalation, or expiry analysis.
+
+The UOM test takes priority because a UOM error produces a large, clean multiplier ratio that is unmistakable once the pack quantity is known.
+
+---
+
+## 6. Revision History
+
+| Version | Date       | Author                 | Change Summary                      |
+|---------|------------|------------------------|-------------------------------------|
+| 1.0     | 2023-06-01 | Supply Chain Analytics | Initial reference document          |
+| 1.1     | 2024-01-01 | Supply Chain Analytics | Added ITM-100907 to pack qty table  |

@@ -1,0 +1,134 @@
+# Contract-to-BPA Conversion Standard Operating Procedure
+
+**Document Reference:** SOP-SC-0042  
+**Effective Date:** 2024-01-01  
+**Reviewed By:** Supply Chain Director  
+**Applies To:** All contracts in the range CTR-2201 through CTR-2220
+
+---
+
+## 1. Purpose
+
+This Standard Operating Procedure (SOP) establishes the process by which a Group Purchasing Organization (GPO) contract is converted into a Blanket Purchase Agreement (BPA) within the hospital's Oracle Purchasing module (Oracle). The BPA is the operative purchasing instrument; the GPO contract (sourced through Ivalua) is the pricing authority. These two records must remain in alignment at all times. Any pricing discrepancy between the Oracle BPA and the Ivalua contract is a compliance event that triggers a variance review workflow.
+
+---
+
+## 2. Definitions
+
+**GPO Contract (Ivalua):** A master pricing agreement negotiated by the Group Purchasing Organization and recorded in the Ivalua Contract Lifecycle Management system. Contract IDs follow the format CTR-XXXX. The contract carries the authoritative unit price, unit of measure (UOM), pack quantity, tier structure, and escalation clauses.
+
+**Blanket Purchase Agreement (Oracle):** The Oracle Purchasing instrument—identified by BPA IDs in the format BPA-XXXX—against which purchase orders are released. Each BPA line corresponds to one GPO contract line and must mirror the contract's pricing, UOM, and effective dates.
+
+**Conversion:** The act of creating or updating a BPA record to reflect the currently active GPO contract terms. A conversion event is required whenever a new contract is executed, a contract is renewed, a tier threshold is crossed, or an escalation clause takes effect.
+
+---
+
+## 3. Scope
+
+This procedure covers all GPO contracts negotiated for clinical and non-clinical supply items. The following supplier-contract pairings are in scope as of the current contract cycle:
+
+| Contract ID | Supplier ID    | Supplier Name         | Status        |
+|-------------|----------------|-----------------------|---------------|
+| CTR-2201    | SUP-MEDLINE    | Medline Industries    | ACTIVE        |
+| CTR-2202    | SUP-CARDINAL   | Cardinal Health       | ACTIVE        |
+| CTR-2210    | SUP-BD         | Becton Dickinson      | EXPIRED       |
+| CTR-2215    | SUP-STRYKER    | Stryker Medical       | ACTIVE        |
+| CTR-2220    | SUP-BBRAUN     | B. Braun Medical      | ACTIVE        |
+
+Contract CTR-2210 (Becton Dickinson, supplier SUP-BD) expired and has not been renewed. Purchase orders against BPAs linked to CTR-2210 must not be released until a replacement contract is in place. Any outstanding invoices referencing this contract must be escalated to the Contract Owner.
+
+---
+
+## 4. Line Pricing Standards
+
+### 4.1 Pack Quantity Alignment
+
+GPO contracts price goods at the **each (EA)** level. Oracle BPA lines, however, record the unit as the stocking unit of measure—typically a case (CS). When creating BPA lines, the Supply Chain Analyst must:
+
+1. Identify the contract's `packQuantity` field (e.g., 100 EA per CS).
+2. Calculate the BPA line price as: `linePrice = contractUnitPrice × packQuantity`.
+3. Set the BPA UOM to `CS` and record the pack quantity in the BPA line's reference field.
+
+Failure to perform this conversion is the most common source of UOM mismatch variances. When the invoice unit price divided by the BPA agreement price equals the pack quantity, the variance is classified as UOM_MISMATCH and the recommended disposition is AUTO_CORRECT_PO.
+
+**Example:** Contract CTR-2201, Item ITM-100482 (Gauze Sponge 4x4 Sterile, 100/pack). Contract price: $0.045/EA. BPA line price must be set to $4.50/CS (100 × $0.045). If the BPA is inadvertently set to $0.045, the invoice for one CS at $4.50 will show a 100× variance—a clear UOM mismatch.
+
+### 4.2 Unit of Measure Requirements
+
+Acceptable UOM values in Oracle BPA lines are:
+
+| Code | Description      | Notes                                      |
+|------|------------------|--------------------------------------------|
+| EA   | Each             | Used only for single-unit clinical items   |
+| CS   | Case             | Default for multi-unit supply items        |
+| BX   | Box              | Gloves, syringes, and similar boxed items  |
+| PK   | Pack             | Used when pack is the primary stocking unit|
+| RL   | Roll             | Bandages, tapes, and wound care items      |
+
+The BPA line UOM must match the invoice UOM. If the supplier changes its invoicing UOM, the BPA must be updated before the next invoice cycle. Mismatched UOM values that do not correspond to a known pack-quantity ratio should be escalated as DATA_ENTRY_ERROR.
+
+### 4.3 Effective Dating Rules
+
+Oracle BPA effective dates must exactly match the governing GPO contract effective and expiry dates. The following rules apply:
+
+1. **Exact match required.** The BPA `effectiveDate` must equal the contract's `effectiveDate`. Rounding to month boundaries is not permitted.
+2. **No gap tolerance.** The BPA must be updated no later than the first business day of the new contract period. Any invoice falling between contract expiry and BPA update is a compliance event.
+3. **Renewal lag.** If a contract renewal is delayed, the BPA must be placed on hold and purchase orders must not be released against it. The Contract Owner must issue a bridge authorization for any emergency orders during the gap period.
+4. **Retroactive corrections.** If a BPA effective date is discovered to be incorrect, the correction must be dated as of the original contract start date, not the correction date. All intervening invoices must be reviewed for variance.
+
+---
+
+## 5. Required Approvals
+
+### 5.1 Value Analysis Sign-off — Clinical Items
+
+Any BPA conversion that introduces, modifies, or substitutes a clinical or patient-contact item requires Value Analysis Committee (VAC) sign-off before the BPA is activated in Oracle. "Clinical item" is defined as any item with `clinicalUse = true` or `patientContact = true` in the Oracle item master. The VAC review requirement applies regardless of contract value.
+
+See the Value Analysis Charter (document SOP-SC-0044) for committee composition, meeting cadence, and expedited review procedures.
+
+### 5.2 Supply Chain Director Approval — High-Value Contracts
+
+For any BPA conversion where the estimated annual spend exceeds $50,000, the Supply Chain Director must countersign the BPA record before activation. Estimated annual spend is calculated as:
+
+`annualSpend = estimatedAnnualVolume × contractUnitPrice × packQuantity`
+
+The Supply Chain Director has 5 business days to approve or return the BPA for revision. If the Director does not act within 5 business days, the BPA is automatically escalated to the VP of Supply Chain.
+
+### 5.3 Dual Approval — Clinical Items Over $50,000
+
+If a BPA conversion involves a clinical item with estimated annual spend exceeding $50,000, both approvals (VAC sign-off and Supply Chain Director countersignature) are required before activation. These approvals may proceed in parallel but both must be completed before the BPA is set to ACTIVE status.
+
+---
+
+## 6. BPA Activation Checklist
+
+Before setting a BPA status to ACTIVE in Oracle, the analyst must confirm all of the following:
+
+- [ ] BPA effective date matches contract effective date exactly
+- [ ] BPA expiry date matches contract expiry date exactly
+- [ ] All BPA line prices are calculated at the stocking UOM (not per-EA unless item is EA-stocked)
+- [ ] Pack quantities are recorded correctly on each BPA line
+- [ ] If clinical item: VAC sign-off received and documented
+- [ ] If annual spend > $50,000: Supply Chain Director approval documented
+- [ ] Supplier has been notified of the effective date and pricing
+- [ ] Oracle item master reflects current `isActive = true` status
+
+---
+
+## 7. Post-Activation
+
+Within 5 business days of BPA activation, the Supply Chain Analyst must:
+
+1. Notify the affected par locations (e.g., PAR-MC-OR1, PAR-MC-OR2, PAR-MC-ED, PAR-FH-OR1, PAR-FH-MS3, PAR-FH-ICU) of any pricing or UOM changes.
+2. Confirm with the supplier that their invoicing system reflects the new BPA terms.
+3. Enter the BPA ID (e.g., BPA-4471, BPA-4472, BPA-4480) in the Ivalua contract record as the linked Oracle agreement.
+4. Archive the approval documentation in the contract management system.
+
+---
+
+## 8. Revision History
+
+| Version | Date       | Author              | Change Summary                        |
+|---------|------------|---------------------|---------------------------------------|
+| 1.0     | 2023-06-01 | Supply Chain Office | Initial release                       |
+| 1.1     | 2024-01-01 | Supply Chain Office | Added dual-approval rule for §5.3     |

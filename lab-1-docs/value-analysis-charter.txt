@@ -1,0 +1,134 @@
+# Value Analysis Committee Charter
+
+**Document Reference:** CHARTER-SC-0003  
+**Effective Date:** 2024-01-01  
+**Approved By:** Chief Medical Officer, VP Supply Chain  
+**Applies To:** Main Campus and Fairview Hospital facilities
+
+---
+
+## 1. Purpose and Authority
+
+The Value Analysis Committee (VAC) is the hospital's governing body for clinical product evaluation, standardization, and procurement approval. The Committee exists to ensure that clinical supply decisions balance patient safety, clinical efficacy, and financial stewardship. No new clinical or patient-contact item may be added to the Oracle item master or activated on a Blanket Purchase Agreement without VAC review and approval, except as provided in Section 6 (Expedited Review).
+
+The VAC operates under the authority of the Chief Medical Officer (CMO) and the VP of Supply Chain. Its decisions are binding on the Supply Chain department and on clinical departments for items within scope.
+
+---
+
+## 2. Committee Composition
+
+### 2.1 Voting Members
+
+| Role                       | Member (by title)            | Vote Weight |
+|----------------------------|------------------------------|-------------|
+| Chief Medical Officer       | CMO                          | 2           |
+| VP Supply Chain             | VP SC                        | 1           |
+| Clinical Coordinator        | Assigned per intake category | 1           |
+| Finance Representative      | Director of Finance          | 1           |
+
+Quorum for a standard meeting requires the CMO (or designee) and at least two additional voting members.
+
+### 2.2 Non-Voting Advisory Members
+
+- Infection Prevention Officer (for items with sterility or infection-control implications)
+- Risk Management Representative (for items with liability or regulatory implications)
+- Materials Management Supervisor (for par location and logistics input)
+
+### 2.3 Committee Chair
+
+The VP Supply Chain chairs the meeting. In the VP's absence, the CMO designee chairs.
+
+---
+
+## 3. Meeting Cadence
+
+### 3.1 Regular Monthly Meetings
+
+The VAC meets on the **third Tuesday of each month** from 2:00 PM to 4:00 PM. Agenda items must be submitted by the preceding Friday at noon. Items submitted after the deadline are deferred to the following meeting unless the submitter requests expedited review (see Section 6).
+
+### 3.2 Emergency Reviews
+
+When a patient safety event, shortage, or regulatory action requires immediate clinical product evaluation, an emergency VAC review can be convened **within 72 hours** of the request. Emergency reviews require:
+- Written justification from the requesting department head or Supply Chain Director
+- CMO approval to convene
+- Attendance by the CMO (or clinical designee), VP Supply Chain, and at least one Clinical Coordinator
+
+Emergency review decisions carry the same binding authority as standard meeting decisions.
+
+---
+
+## 4. Items Requiring VAC Review
+
+### 4.1 Mandatory Review Triggers
+
+All of the following require VAC review before procurement or BPA activation:
+
+1. **New items:** Any item not currently in the Oracle item master that has an estimated annual spend exceeding $1,000.
+2. **Clinical or patient-contact items:** Any item where `clinicalUse = true` OR `patientContact = true` in the Oracle item master, regardless of annual spend.
+3. **Substitutions:** Any proposed substitute for a clinical or patient-contact item, even if the substitute is already in the item master (because clinical equivalence must be re-evaluated in the context of the substitution).
+4. **Contract renewals with specification changes:** If a supplier renews a contract and modifies product specifications (dimensions, materials, sterility claims), the new product must undergo VAC review as if it were a new item.
+
+### 4.2 Items Exempt from VAC Review
+
+- Non-clinical, non-patient-contact items with estimated annual spend below $1,000
+- Replenishment orders for items already approved and active in the item master with no specification change
+- Emergency requisitions for items previously approved, subject to post-hoc review within 30 days
+
+---
+
+## 5. Intake Requirements
+
+### 5.1 Submission Package
+
+Every intake submitted to the VAC must include the following:
+
+**Five required documents:**
+1. **Completed VAC Intake Form** (form SC-VAC-001) identifying item ID (if existing), description, requested supplier (e.g., SUP-MEDLINE, SUP-CARDINAL, SUP-BD, SUP-STRYKER, SUP-BBRAUN), estimated annual volume, and clinical use category.
+2. **Three Competitive Quotes:** Pricing from at least three suppliers or distributors. If fewer than three suppliers exist in the market, the submitter must document the market limitation in writing.
+3. **Clinical Justification:** A written statement, signed by the requesting Clinical Coordinator, explaining why this item is clinically necessary and whether an existing approved equivalent exists.
+4. **Duplicate Check Result:** A report from Oracle confirming whether any functionally equivalent item is already active in the item master. Supply Chain must generate and attach this report; clinical departments may not attest to its absence.
+5. **Infection Control Clearance** (clinical/patient-contact items only): Written confirmation from the Infection Prevention Officer that the item meets sterility and infection-control requirements.
+
+### 5.2 Incomplete Submissions
+
+Incomplete submissions are returned to the submitter without review. The submission date clock restarts when the complete package is received.
+
+---
+
+## 6. Review Timelines
+
+### 6.1 Standard Review — 30 Days
+
+From the date a complete intake package is received, the VAC has 30 calendar days to issue a determination. Possible outcomes:
+- **Approved:** Item may be added to the item master and BPA activated.
+- **Approved with Conditions:** Item approved subject to specific restrictions (e.g., restricted to one facility, requires annual re-evaluation).
+- **Deferred:** Insufficient information; submitter must provide additional data.
+- **Rejected:** Item does not meet clinical efficacy, safety, or value standards.
+
+### 6.2 Expedited Review — 5 Days
+
+Expedited review is available when any of the following conditions apply:
+- A shortage or backorder of the substitute's predecessor item threatens patient care within 10 business days
+- A regulatory recall requires immediate replacement of an existing item
+- The CMO certifies in writing that patient safety requires expedited consideration
+
+The 5-day clock begins when the CMO approves the expedited request, not when the intake package is submitted.
+
+---
+
+## 7. Approved Item Activation
+
+Following a VAC approval, the Supply Chain Analyst must:
+1. Add or update the item in the Oracle item master, setting `isActive = true` and recording the VAC approval reference number.
+2. Link the item to the appropriate BPA (e.g., BPA-4471 through BPA-4533 for current contract cycle items).
+3. Notify the relevant par locations (PAR-MC-OR1, PAR-MC-OR2, PAR-MC-ED, PAR-FH-OR1, PAR-FH-MS3, PAR-FH-ICU) within 5 business days.
+
+---
+
+## 8. Revision History
+
+| Version | Date       | Author                     | Change Summary                       |
+|---------|------------|----------------------------|--------------------------------------|
+| 1.0     | 2022-01-01 | CMO / VP Supply Chain      | Initial charter                      |
+| 2.0     | 2023-06-01 | VP Supply Chain            | Added infection control clearance    |
+| 2.1     | 2024-01-01 | VP Supply Chain            | Updated meeting cadence and quorum   |

@@ -1,0 +1,143 @@
+# GPO Tier Threshold Reference for Price Variance Diagnosis
+
+**Document Reference:** REF-SC-0016  
+**Effective Date:** 2024-01-01  
+**Maintained By:** Supply Chain Analytics  
+
+---
+
+## 1. Purpose
+
+This document is the quick-reference guide for diagnosing price variances that arise from incorrect GPO tier pricing. It provides the tier thresholds and discount rates for all active contracts, a decision procedure for identifying TIER_NOT_APPLIED variances, and the documentation required to support a credit memo request.
+
+---
+
+## 2. Tier Threshold Summary
+
+### 2.1 CTR-2201 — Medline Industries (SUP-MEDLINE)
+
+Base prices in BPAs BPA-4471 and BPA-4472. Annual volume tracking in Oracle under contract CTR-2201.
+
+| Tier | Annual Spend Range         | Discount Rate | Notes                        |
+|------|---------------------------|---------------|------------------------------|
+| T1   | $0 – $249,999             | 0.0%          | Standard/list price          |
+| T2   | $250,000 – $499,999       | 2.5%          | Activated at $250K crossing  |
+| T3   | $500,000 – $999,999       | 5.0%          | Activated at $500K crossing  |
+| T4   | $1,000,000+               | 7.5%          | Activated at $1M crossing    |
+
+### 2.2 CTR-2202 — Cardinal Health (SUP-CARDINAL)
+
+Base prices in BPAs BPA-4480 and BPA-4491.
+
+| Tier | Annual Spend Range         | Discount Rate | Notes                        |
+|------|---------------------------|---------------|------------------------------|
+| T1   | $0 – $199,999             | 0.0%          | Standard/list price          |
+| T2   | $200,000 – $399,999       | 3.0%          | Activated at $200K crossing  |
+| T3   | $400,000 – $799,999       | 6.0%          | Activated at $400K crossing  |
+| T4   | $800,000+                 | 9.0%          | Activated at $800K crossing  |
+
+### 2.3 CTR-2210 — Becton Dickinson (SUP-BD) — EXPIRED
+
+Contract CTR-2210 is expired. No tier discounts apply. Any invoice referencing CTR-2210 pricing should be classified as CONTRACT_EXPIRED, not TIER_NOT_APPLIED. Recommended disposition: ESCALATE_TO_CONTRACT_OWNER.
+
+### 2.4 CTR-2215 — Stryker Medical (SUP-STRYKER)
+
+Base prices in BPAs BPA-4515 and BPA-4520. Note: CTR-2215 also contains an ANNUAL_FIXED escalation clause permitting up to 2% price increase per contract year. Apply escalation before tier analysis.
+
+| Tier | Annual Spend Range         | Discount Rate | Notes                        |
+|------|---------------------------|---------------|------------------------------|
+| T1   | $0 – $99,999              | 0.0%          | Standard/list price          |
+| T2   | $100,000 – $299,999       | 2.0%          | Activated at $100K crossing  |
+| T3   | $300,000 – $599,999       | 4.0%          | Activated at $300K crossing  |
+| T4   | $600,000+                 | 6.0%          | Activated at $600K crossing  |
+
+### 2.5 CTR-2220 — B. Braun Medical (SUP-BBRAUN)
+
+Base prices in BPA BPA-4533.
+
+| Tier | Annual Spend Range         | Discount Rate | Notes                        |
+|------|---------------------------|---------------|------------------------------|
+| T1   | $0 – $149,999             | 0.0%          | Standard/list price          |
+| T2   | $150,000 – $349,999       | 2.5%          | Activated at $150K crossing  |
+| T3   | $350,000 – $699,999       | 5.0%          | Activated at $350K crossing  |
+| T4   | $700,000+                 | 7.0%          | Activated at $700K crossing  |
+
+---
+
+## 3. How to Diagnose a TIER_NOT_APPLIED Variance
+
+### 3.1 Decision Procedure
+
+Follow this procedure when a price variance cannot be explained by a UOM mismatch (ratio test fails — see UOM Conversion Reference REF-SC-0015):
+
+**Step 1: Look up the contract.**  
+Call `lookup_contract` with the `contractId` from the BPA agreement reference (e.g., CTR-2201). Retrieve the current tier structure and the YTD volume from the contract record.
+
+**Step 2: Determine the YTD volume as of the invoice date.**  
+The contract record includes YTD volume pulled from Oracle at month-end. Use the YTD volume figure to determine which tier the buyer should be on at the time of the invoice.
+
+**Step 3: Compute expected price.**  
+Apply the tier discount rate to the BPA agreement line price:  
+`expectedPrice = agreementLinePrice × (1 - tierDiscountRate)`
+
+**Step 4: Compare with invoice price.**  
+If the invoice unit price equals the BPA line price (i.e., T1 rate) but the YTD volume places the buyer in T2, T3, or T4, the variance is TIER_NOT_APPLIED.
+
+**Step 5: Validate the variance amount.**  
+The variance should equal `agreementLinePrice × tierDiscountRate × quantity`.  
+If the variance amount matches this calculation within rounding tolerance (±$0.01 per unit), TIER_NOT_APPLIED is confirmed.
+
+### 3.2 Example Diagnosis
+
+**Case VAR-1002:**  
+- Contract: CTR-2201 (Medline, SUP-MEDLINE)  
+- BPA agreement line price: $4.50/CS  
+- YTD volume at invoice date: $310,000 (places buyer in T2, discount 2.5%)  
+- Expected invoice price: $4.50 × (1 − 0.025) = $4.3875/CS  
+- Actual invoice price: $4.50/CS (supplier invoiced at T1 rate)  
+- Variance per unit: $4.50 − $4.3875 = $0.1125/CS  
+- Classification: TIER_NOT_APPLIED  
+- Recommended Disposition: REQUEST_CREDIT_MEMO  
+
+---
+
+## 4. Distinguishing TIER_NOT_APPLIED from Other Categories
+
+### 4.1 Versus CONTRACT_EXPIRED
+
+A CONTRACT_EXPIRED variance is identified by checking the contract `expiryDate` against the invoice date. If `expiryDate < invoiceDate`, the contract is expired — classify as CONTRACT_EXPIRED regardless of tier structure.
+
+### 4.2 Versus CONTRACTUAL_ESCALATION
+
+For contracts with an escalation clause (CTR-2215 has ANNUAL_FIXED at maxPercent 2%), the escalation is applied to the base price. If the invoice price is higher than the BPA price by an amount consistent with the escalation clause and within `maxPercent`, classify as CONTRACTUAL_ESCALATION, not TIER_NOT_APPLIED. Only apply tier analysis after confirming the escalation clause does not explain the variance.
+
+### 4.3 Versus UOM_MISMATCH
+
+Run the UOM ratio test first (see REF-SC-0015). If the ratio of invoice price to agreement price approximates the pack quantity, the variance is UOM_MISMATCH. Only proceed to tier analysis if the ratio test fails.
+
+### 4.4 Versus DATA_ENTRY_ERROR
+
+If the variance does not match any tier threshold calculation and is not explained by UOM, expiry, or escalation, suspect DATA_ENTRY_ERROR. The hallmark is an irregular variance amount that does not correspond to any known pricing construct (e.g., invoice price of $4.53 against a $4.50 BPA price with no escalation clause active and no tier differential of $0.03).
+
+---
+
+## 5. Credit Memo Documentation Requirements
+
+When a TIER_NOT_APPLIED variance requires a REQUEST_CREDIT_MEMO disposition, include in the credit memo request:
+
+1. Contract ID and tier ID that should have applied  
+2. YTD volume at the time of the invoice (from Oracle month-end pull)  
+3. Tier threshold crossed and the date it was crossed  
+4. Number of purchase order lines affected  
+5. Total credit amount = `quantity × agreementLinePrice × tierDiscountRate` for each affected line  
+
+Supplier must issue the credit memo within 30 calendar days of the request per POL-SC-0011 §4.2.
+
+---
+
+## 6. Revision History
+
+| Version | Date       | Author                 | Change Summary                         |
+|---------|------------|------------------------|----------------------------------------|
+| 1.0     | 2023-06-01 | Supply Chain Analytics | Initial tier reference document        |
+| 1.1     | 2024-01-01 | Supply Chain Analytics | Added CTR-2220 table §2.5              |

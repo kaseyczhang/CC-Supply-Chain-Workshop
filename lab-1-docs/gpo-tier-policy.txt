@@ -1,0 +1,147 @@
+# GPO Tier Pricing Policy — Volume Tracking and Rebate Administration
+
+**Document Reference:** POL-SC-0011  
+**Effective Date:** 2024-01-01  
+**Reviewed By:** VP Supply Chain  
+**Applies To:** All tiered GPO contracts: CTR-2201, CTR-2202, CTR-2215, CTR-2220
+
+---
+
+## 1. Purpose
+
+This policy governs how the hospital tracks annual purchase volume against Group Purchasing Organization (GPO) contract tier thresholds, how tier discounts are applied and recovered, and how pricing discrepancies arising from incorrect tier invoicing are resolved. The policy applies to all contracts that carry a tiered discount structure in the Ivalua contract management system.
+
+---
+
+## 2. How Tier Structures Work
+
+### 2.1 Tier Definition
+
+Each tiered GPO contract defines a set of annual volume tiers. A tier consists of:
+- A minimum annual volume (in dollars or units, as specified in the contract)
+- A maximum annual volume (the threshold at which the next tier activates)
+- A discount percentage applied to the base price for all purchases in that volume band
+
+Tiers are **cumulative and annual**: the volume counter resets on January 1 each year. The discount rate for a given purchase is determined by the buyer's year-to-date (YTD) cumulative volume at the time of the purchase order, not at the time of invoicing.
+
+### 2.2 Tier Thresholds by Contract
+
+The following tier structures are active as of the current contract year. These thresholds represent annual spend in USD against each contract.
+
+**CTR-2201 (Medline Industries, SUP-MEDLINE):**
+| Tier ID | Min Volume ($) | Max Volume ($) | Discount (%) |
+|---------|---------------|---------------|--------------|
+| T1      | 0             | 249,999       | 0.0%         |
+| T2      | 250,000       | 499,999       | 2.5%         |
+| T3      | 500,000       | 999,999       | 5.0%         |
+| T4      | 1,000,000     | unlimited     | 7.5%         |
+
+**CTR-2202 (Cardinal Health, SUP-CARDINAL):**
+| Tier ID | Min Volume ($) | Max Volume ($) | Discount (%) |
+|---------|---------------|---------------|--------------|
+| T1      | 0             | 199,999       | 0.0%         |
+| T2      | 200,000       | 399,999       | 3.0%         |
+| T3      | 400,000       | 799,999       | 6.0%         |
+| T4      | 800,000       | unlimited     | 9.0%         |
+
+**CTR-2215 (Stryker Medical, SUP-STRYKER):**
+| Tier ID | Min Volume ($) | Max Volume ($) | Discount (%) |
+|---------|---------------|---------------|--------------|
+| T1      | 0             | 99,999        | 0.0%         |
+| T2      | 100,000       | 299,999       | 2.0%         |
+| T3      | 300,000       | 599,999       | 4.0%         |
+| T4      | 600,000       | unlimited     | 6.0%         |
+
+**CTR-2220 (B. Braun Medical, SUP-BBRAUN):**
+| Tier ID | Min Volume ($) | Max Volume ($) | Discount (%) |
+|---------|---------------|---------------|--------------|
+| T1      | 0             | 149,999       | 0.0%         |
+| T2      | 150,000       | 349,999       | 2.5%         |
+| T3      | 350,000       | 699,999       | 5.0%         |
+| T4      | 700,000       | unlimited     | 7.0%         |
+
+Note: Contract CTR-2210 (Becton Dickinson, SUP-BD) is expired and carries no active tier structure. Any invoice referencing CTR-2210 tier pricing must be escalated to the Contract Owner.
+
+---
+
+## 3. Volume Tracking
+
+### 3.1 Source System
+
+YTD volume data is pulled from Oracle Purchasing at month-end close. The Oracle query sums all purchase order lines released against BPAs linked to each contract during the current calendar year. The volume figure used for tier determination is the **ordered amount**, not the invoiced or received amount.
+
+### 3.2 Reset Schedule
+
+Volume counters reset at 00:01 UTC on January 1 each year. The Supply Chain Analyst must verify the reset has occurred correctly in Oracle by January 5. If a counter fails to reset, a P1 ticket must be raised with IT Finance Systems.
+
+### 3.3 Mid-Year Threshold Tracking
+
+The Supply Chain Analyst monitors YTD volume monthly and projects full-year spend by dividing YTD volume by the fraction of the year elapsed. When projected full-year spend is within 10% of a tier threshold, the analyst notifies the contract's supplier contact in writing.
+
+---
+
+## 4. Rebate Eligibility and Credit Memos
+
+### 4.1 Retroactive Rebate Application
+
+When a buyer crosses a tier threshold, the new (higher) discount rate applies **retroactively** to all qualifying purchases in the current calendar year, not only to purchases after the threshold crossing. The mechanism is a supplier-issued credit memo covering the difference between:
+
+- Amounts already invoiced at the lower (previous) tier rate
+- The correct amounts at the newly applicable higher tier rate
+
+**Example:** A hospital has purchased $240,000 against CTR-2201 at Tier 1 (0% discount). In month 8, a purchase order pushes YTD volume to $260,000, crossing the T2 threshold ($250,000). The supplier must issue a credit memo for 2.5% × $260,000 = $6,500, representing the retroactive discount on all year-to-date volume.
+
+### 4.2 Credit Memo Timeline
+
+The supplier has **30 calendar days** from the date the threshold is crossed to issue the credit memo. If the credit memo is not received within 30 days, the AP team initiates a REQUEST_CREDIT_MEMO action through the Ivalua contract management system. If no credit memo is received within 60 days, the dispute is escalated to the Contract Owner for formal resolution.
+
+### 4.3 Minimum Credit Threshold
+
+Credit memos below $50.00 are waived. The administrative cost of processing a credit memo below this threshold exceeds the financial benefit.
+
+---
+
+## 5. Tier Change Notification Requirements
+
+### 5.1 Supplier Invoice Adjustment
+
+When a tier threshold is crossed, the supplier is responsible for updating their invoicing system to reflect the new tier price within **30 calendar days** of being notified by the hospital. Notification is sent by the Supply Chain Analyst via the Ivalua contract management portal.
+
+### 5.2 Consequences of Late Adjustment
+
+If the supplier continues to invoice at the prior tier rate after the 30-day adjustment window, the following actions are taken in sequence:
+
+1. **Days 31–45:** AP applies a manual payment adjustment and notifies the supplier in writing.
+2. **Days 46–60:** AP withholds payment of the difference and notifies the supplier that a REQUEST_CREDIT_MEMO action has been initiated.
+3. **Day 61+:** The matter is escalated to the Supply Chain Director and the GPO account representative.
+
+### 5.3 Identifying a Tier Mismatch Variance
+
+A variance classified as TIER_NOT_APPLIED has the following characteristics:
+- The invoice unit price is higher than the BPA agreement price by an amount consistent with the difference between consecutive tier discount rates.
+- YTD volume evidence from Oracle shows that the relevant tier threshold was crossed prior to the invoice date.
+- No other explanation (UOM mismatch, contract expiry, escalation clause) accounts for the variance.
+
+The recommended disposition for a TIER_NOT_APPLIED variance is REQUEST_CREDIT_MEMO.
+
+---
+
+## 6. Escalation Clauses and Tier Interaction
+
+Escalation clauses (CPI or ANNUAL_FIXED) in contracts such as CTR-2215 adjust the **base price** before tier discounts are applied. When diagnosing a variance in a contract that has both an escalation clause and a tier structure, the analyst must first apply the escalation adjustment to determine the correct base price, then apply the tier discount. A variance within the escalation clause's `maxPercent` should be classified as CONTRACTUAL_ESCALATION (disposition: ACCEPT_AND_PAY), not TIER_NOT_APPLIED.
+
+---
+
+## 7. Record Retention
+
+All tier threshold crossing notifications, credit memo requests, and supplier responses must be retained in the Ivalua contract record for a minimum of 7 years, consistent with the hospital's document retention policy.
+
+---
+
+## 8. Revision History
+
+| Version | Date       | Author              | Change Summary                           |
+|---------|------------|---------------------|------------------------------------------|
+| 1.0     | 2023-01-01 | VP Supply Chain     | Initial policy release                   |
+| 1.1     | 2024-01-01 | VP Supply Chain     | Added CTR-2215 and CTR-2220 tier tables  |
+| 1.2     | 2024-06-01 | Supply Chain Office | Clarified credit memo timeline §4.2      |
