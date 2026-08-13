@@ -1,0 +1,845 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Mock SoR Tools",
+    "description": "Mock Systems of Record (Oracle + Ivalua) for the watsonx Orchestrate Supply Chain Workshop. Implements sandbox isolation via X-Sandbox-Id header.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/oracle/items": {
+      "get": {
+        "tags": [
+          "oracle-read"
+        ],
+        "summary": "Search items by description text",
+        "description": "Use when you have a text description of an item and need to find its item ID and pricing. Performs fuzzy matching against the item master using token overlap and abbreviation expansion (SPG\u2192sponge, STRL\u2192sterile, GLV\u2192glove, SYR\u2192syringe). Always call this before lookup_item when you only have a product description, not a known item ID. Returns up to 10 ranked matches. Pass the q parameter with the product description text to search \u2014 for example 'gauze sponge sterile 4x4' or 'GAUZE SPG STRL'. The top result is typically the best match.",
+        "operationId": "search_items",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Free-text search query",
+              "default": "",
+              "title": "Q"
+            },
+            "description": "Free-text search query"
+          },
+          {
+            "name": "x-sandbox-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "default",
+              "title": "X-Sandbox-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Item"
+                  },
+                  "title": "Response Search Items"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/items/{item_id}": {
+      "get": {
+        "tags": [
+          "oracle-read"
+        ],
+        "summary": "Look up an item by item ID",
+        "description": "Use when you need the current contract price, unit of measure, or pack configuration for a supply item and you already know its item ID such as ITM-100482. Returns the full item master record including manufacturer, catalog number, commodity class, UNSPSC code, GTIN, and clinical use flags. If you only have a text description of the product, call search_items first to find the ID. Returns 404 if the item ID does not exist in the current sandbox.",
+        "operationId": "lookup_item",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "x-sandbox-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "default",
+              "title": "X-Sandbox-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/agreements/{bpa_id}": {
+      "get": {
+        "tags": [
+          "oracle-read"
+        ],
+        "summary": "Look up a blanket purchase agreement by BPA ID",
+        "description": "Use when you need the BPA header, lines, and pricing for a blanket purchase agreement by its BPA ID such as BPA-4471. Returns line pricing, pack quantities, effective and expiry dates, and the contractId linking to the underlying contract. Use this when diagnosing invoice variances \u2014 compare the BPA line price against what was actually invoiced to determine the variance root cause. Returns 404 if the BPA ID does not exist in the current sandbox namespace.",
+        "operationId": "lookup_agreement",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bpa_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bpa Id"
+            }
+          },
+          {
+            "name": "x-sandbox-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "default",
+              "title": "X-Sandbox-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Agreement"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oracle/par-locations": {
+      "get": {
+        "tags": [
+          "oracle-read"
+        ],
+        "summary": "Look up par locations stocking a specific item",
+        "description": "Use when you need to know which par locations stock a specific item and their current inventory levels. Pass the itemId query parameter to filter by item \u2014 for example itemId=ITM-100482 returns all OR and supply room locations stocking that gauze product. Returns par min/max levels and current stock by facility and location. Without itemId returns all par locations across all facilities. Use this during substitution investigations to assess shortage severity by location.",
+        "operationId": "lookup_par_locations",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Filter by item ID",
+              "default": "",
+              "title": "Itemid"
+            },
+            "description": "Filter by item ID"
+          },
+          {
+            "name": "x-sandbox-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "default",
+              "title": "X-Sandbox-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ParLocation"
+                  },
+                  "title": "Response Lookup Par Locations"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ivalua/contracts/{contract_id}": {
+      "get": {
+        "tags": [
+          "ivalua"
+        ],
+        "summary": "Look up a single CLM contract by ID",
+        "description": "Return the full contract record for a known contract ID such as CTR-2210 or CTR-2215. The response includes status, effective and expiry dates, volume discount tiers, and all escalation clauses with verbatim clause text. Use this when you already know the contract ID from a purchase order line or agreement record. Returns 404 if the contract ID does not exist in the CLM.",
+        "operationId": "lookup_contract",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "contract_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Contract Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contract"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Agreement": {
+        "properties": {
+          "bpaId": {
+            "type": "string",
+            "title": "Bpaid"
+          },
+          "supplierId": {
+            "type": "string",
+            "title": "Supplierid"
+          },
+          "supplierName": {
+            "type": "string",
+            "title": "Suppliername"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "title": "Effectivedate"
+          },
+          "expiryDate": {
+            "type": "string",
+            "title": "Expirydate"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/AgreementLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bpaId",
+          "supplierId",
+          "supplierName",
+          "effectiveDate",
+          "expiryDate"
+        ],
+        "title": "Agreement"
+      },
+      "AgreementLine": {
+        "properties": {
+          "lineNum": {
+            "type": "integer",
+            "title": "Linenum"
+          },
+          "itemId": {
+            "type": "string",
+            "title": "Itemid"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "uom": {
+            "type": "string",
+            "title": "Uom"
+          },
+          "linePrice": {
+            "type": "number",
+            "title": "Lineprice"
+          },
+          "packQuantity": {
+            "type": "integer",
+            "title": "Packquantity"
+          },
+          "contractId": {
+            "type": "string",
+            "title": "Contractid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lineNum",
+          "itemId",
+          "description",
+          "uom",
+          "linePrice",
+          "packQuantity",
+          "contractId"
+        ],
+        "title": "AgreementLine"
+      },
+      "Contract": {
+        "properties": {
+          "contractId": {
+            "type": "string",
+            "title": "Contractid"
+          },
+          "supplierId": {
+            "type": "string",
+            "title": "Supplierid"
+          },
+          "supplierName": {
+            "type": "string",
+            "title": "Suppliername"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ContractStatus"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "title": "Effectivedate"
+          },
+          "expiryDate": {
+            "type": "string",
+            "title": "Expirydate"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/ContractTier"
+            },
+            "type": "array",
+            "title": "Tiers"
+          },
+          "escalationClauses": {
+            "items": {
+              "$ref": "#/components/schemas/EscalationClause"
+            },
+            "type": "array",
+            "title": "Escalationclauses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contractId",
+          "supplierId",
+          "supplierName",
+          "status",
+          "effectiveDate",
+          "expiryDate",
+          "description"
+        ],
+        "title": "Contract"
+      },
+      "ContractStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "EXPIRED",
+          "PENDING_RENEWAL",
+          "TERMINATED"
+        ],
+        "title": "ContractStatus"
+      },
+      "ContractTier": {
+        "properties": {
+          "tierId": {
+            "type": "string",
+            "title": "Tierid"
+          },
+          "minVolume": {
+            "type": "integer",
+            "title": "Minvolume"
+          },
+          "maxVolume": {
+            "type": "integer",
+            "title": "Maxvolume"
+          },
+          "discountPercent": {
+            "type": "number",
+            "title": "Discountpercent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tierId",
+          "minVolume",
+          "maxVolume",
+          "discountPercent"
+        ],
+        "title": "ContractTier"
+      },
+      "EscalationClause": {
+        "properties": {
+          "clauseId": {
+            "type": "string",
+            "title": "Clauseid"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "maxPercent": {
+            "type": "number",
+            "title": "Maxpercent"
+          },
+          "effectiveMonth": {
+            "type": "string",
+            "title": "Effectivemonth"
+          },
+          "clauseText": {
+            "type": "string",
+            "title": "Clausetext"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "clauseId",
+          "type",
+          "maxPercent",
+          "effectiveMonth",
+          "clauseText"
+        ],
+        "title": "EscalationClause"
+      },
+      "Item": {
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "title": "Itemid"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "longDescription": {
+            "type": "string",
+            "title": "Longdescription"
+          },
+          "manufacturer": {
+            "type": "string",
+            "title": "Manufacturer"
+          },
+          "manufacturerCatalogNumber": {
+            "type": "string",
+            "title": "Manufacturercatalognumber"
+          },
+          "supplierId": {
+            "type": "string",
+            "title": "Supplierid"
+          },
+          "uom": {
+            "type": "string",
+            "title": "Uom"
+          },
+          "packQuantity": {
+            "type": "integer",
+            "title": "Packquantity"
+          },
+          "commodityClass": {
+            "type": "string",
+            "title": "Commodityclass"
+          },
+          "unspsc": {
+            "type": "string",
+            "title": "Unspsc"
+          },
+          "gtin": {
+            "type": "string",
+            "title": "Gtin"
+          },
+          "clinicalUse": {
+            "type": "boolean",
+            "title": "Clinicaluse"
+          },
+          "patientContact": {
+            "type": "boolean",
+            "title": "Patientcontact"
+          },
+          "isActive": {
+            "type": "boolean",
+            "title": "Isactive"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "itemId",
+          "description",
+          "longDescription",
+          "manufacturer",
+          "manufacturerCatalogNumber",
+          "supplierId",
+          "uom",
+          "packQuantity",
+          "commodityClass",
+          "unspsc",
+          "gtin",
+          "clinicalUse",
+          "patientContact",
+          "isActive"
+        ],
+        "title": "Item"
+      },
+      "ParLocation": {
+        "properties": {
+          "parId": {
+            "type": "string",
+            "title": "Parid"
+          },
+          "facility": {
+            "type": "string",
+            "title": "Facility"
+          },
+          "locationName": {
+            "type": "string",
+            "title": "Locationname"
+          },
+          "itemId": {
+            "type": "string",
+            "title": "Itemid"
+          },
+          "parMin": {
+            "type": "integer",
+            "title": "Parmin"
+          },
+          "parMax": {
+            "type": "integer",
+            "title": "Parmax"
+          },
+          "currentStock": {
+            "type": "integer",
+            "title": "Currentstock"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parId",
+          "facility",
+          "locationName",
+          "itemId",
+          "parMin",
+          "parMax",
+          "currentStock"
+        ],
+        "title": "ParLocation"
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "details"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      },
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://mock-sor.2d84htmsj69n.ca-tor.codeengine.appdomain.cloud"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ]
+}
